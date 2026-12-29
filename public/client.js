@@ -433,17 +433,16 @@ function updateMovement(dt){
   const len=Math.hypot(forward,side)||1;
   const f=forward/len,s=side/len;
   // Slower top speed and stronger braking make keyboard movement precise.
-  const speedBase=activeStage===3?10:7.2;
-  let speed=keys.ShiftLeft||keys.ShiftRight?speedBase*1.25:speedBase;
+  const speedBase=activeStage===3?14:10;
+  let speed=keys.ShiftLeft||keys.ShiftRight?speedBase*1.35:speedBase;
   if(activeStage===3&&Date.now()>boostReady&&(keys.ShiftLeft||keys.ShiftRight)){boostUntil=Date.now()+700;boostReady=Date.now()+3500;}
-  if(Date.now()<boostUntil)speed=15;
+  if(Date.now()<boostUntil)speed=22;
   const forwardX=-Math.sin(local.yaw),forwardZ=-Math.cos(local.yaw);
   const rightX=Math.cos(local.yaw),rightZ=-Math.sin(local.yaw);
   const targetX=(forwardX*f+rightX*s)*speed;
   const targetZ=(forwardZ*f+rightZ*s)*speed;
-  const controlSharpness=(forward||side)?16:24;
-  local.vx=THREE.MathUtils.damp(local.vx,targetX,controlSharpness,dt);
-  local.vz=THREE.MathUtils.damp(local.vz,targetZ,controlSharpness,dt);
+  local.vx=THREE.MathUtils.damp(local.vx,targetX,12,dt);
+  local.vz=THREE.MathUtils.damp(local.vz,targetZ,12,dt);
   const oldX=local.x,oldY=local.y,oldZ=local.z;
   local.x+=local.vx*dt;local.z+=local.vz*dt;
   // Basic solid-wall collision keeps players inside the maze and track.
@@ -529,7 +528,7 @@ function updateWorld(dt){
 }
 function updateCamera(dt){
   if(!localMesh)return;
-  const distance=8.2;
+  const distance=9.5;
   const desired=new THREE.Vector3(
     local.x+Math.sin(local.yaw)*distance,
     local.y+3.5+local.pitch*2.5,
