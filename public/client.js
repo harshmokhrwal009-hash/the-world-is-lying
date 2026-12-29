@@ -136,7 +136,7 @@ function box(x,y,z,w,h,d,mat,collide=true){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
   mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true;
   scene.add(mesh);
-  if(collide){ platforms.push({x,y,z,w,h,d,top:y+h/2,bottom:y-h/2}); solidBoxes.push({x,y,z,w,h,d}); }
+  if(collide){ platforms.push({x,y,z,w,h,d,top:y+h/2,bottom:y-h/2}); if(h>1.4&&w<30&&d<30) solidBoxes.push({x,y,z,w,h,d}); }
   return mesh;
 }
 function cylinder(x,y,z,r,h,mat){
@@ -215,7 +215,7 @@ function buildWarehouse(){
   const beacon=cylinder(0,2,-48,3,.5,mats.cyan);beacon.rotation.x=Math.PI/2;
 }
 function buildIslandArena(){
-  const spots=[[-8,0,10],[7,1,5],[-4,2,-4],[8,1,-12],[-9,0,-20],[0,2,-26],[10,0,-34],[-2,1,-42],[6,2,-52]];
+  const spots=[[0,0,22],[-8,0,10],[7,1,5],[-4,2,-4],[8,1,-12],[-9,0,-20],[0,2,-26],[10,0,-34],[-2,1,-42],[6,2,-52]];
   spots.forEach((p,i)=>{
     const r=i===0?8:5.3;
     cylinder(p[0],p[1]-.5,p[2],r,1.1,i%2?mats.blue:mats.safe);
@@ -242,7 +242,7 @@ function buildRaceTrack(){
   portal(-91);
 }
 function buildMemoryMaze(){
-  box(0,-.65,0,24,.5,30,mats.dark);
+  box(0,-.65,0,24,.5,50,mats.dark);\n  box(0,.1,22,10,.7,5,mats.metal);
   const safe=new Set(memoryPath.map(p=>p.join(",")));
   for(let r=0;r<5;r++)for(let c=0;c<5;c++){
     const x=(c-2)*4,z=(r-2)*4;
@@ -305,7 +305,7 @@ function resetLocalFromRoom(me){
   if(!me)return;
   local.x=me.x;local.y=me.y;local.z=me.z;
   local.vx=0;local.vy=0;local.vz=0;local.onGround=true;
-  localFinished=false;localEliminated=false;localAlive=true;
+  localFinished=false;stageProgress=0;localEliminated=me.alive===false;localAlive=me.alive!==false;
   if(localMesh)localMesh.position.set(local.x,local.y,local.z);
 }
 function updateRoom(room){
