@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="A multiplayer mystery game where the evidence may not tell the whole story.">
+  <title>THE WORLD IS LYING</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">?</span><span>THE WORLD<br><b>IS LYING</b></span></a>
+    <div class="live"><i></i> MULTIPLAYER MYSTERY</div>
+  </header>
+  <main>
+    <section id="home" class="screen hero">
+      <div class="eyebrow"><span class="line"></span> TRUST NOTHING. VERIFY EVERYTHING.</div>
+      <h1>THE WORLD<br>IS <em>LYING.</em></h1>
+      <p class="intro">Reality has a few loose ends. Find the contradiction, question the evidence, and see who notices what everyone else missed.</p>
+      <div class="panel entry-panel">
+        <label for="playerName">YOUR CODENAME</label>
+        <input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="nickname">
+        <div class="entry-actions">
+          <button id="createBtn" class="button primary">CREATE A ROOM <span>↗</span></button>
+          <div class="join-row">
+            <input id="roomCode" maxlength="5" placeholder="ROOM CODE" aria-label="Room code">
+            <button id="joinBtn" class="button secondary">JOIN</button>
+          </div>
+        </div>
+        <p id="homeError" class="error" role="alert"></p>
+      </div>
+      <div class="hero-foot"><span>01 / OBSERVE</span><span>02 / QUESTION</span><span>03 / UNCOVER</span></div>
+    </section>
+
+    <section id="lobby" class="screen hidden">
+      <div class="section-head"><div><div class="eyebrow">MULTIPLAYER SESSION</div><h2>THE WAITING ROOM</h2></div><div class="room-tag">ROOM <b id="roomCodeLabel">-----</b></div></div>
+      <div class="game-grid">
+        <div class="panel main-panel">
+          <div class="panel-kicker">INVITE YOUR TEAM</div>
+          <div class="big-code" id="bigRoomCode">-----</div>
+          <p class="muted">Share this five-character code with your friends.</p>
+          <div class="player-head"><span>PLAYERS</span><span id="playerCount">0 / 8</span></div>
+          <div id="playerList" class="player-list"></div>
+          <button id="startBtn" class="button primary wide">START INVESTIGATION ↗</button>
+          <p id="lobbyNote" class="muted tiny">The host can start when everyone is ready.</p>
+        </div>
+        <aside class="panel side-panel"><div class="panel-kicker">MISSION BRIEF</div><h3>THREE STORIES.<br>ONE QUESTION.</h3><p>Each round presents a strange situation. Read the evidence carefully and choose the clue that deserves the most suspicion.</p><div class="rule"><b>+100</b><span>POINTS FOR A CORRECT ANSWER</span></div><div class="rule"><b>08</b><span>MAXIMUM PLAYERS PER ROOM</span></div></aside>
+      </div>
+    </section>
+
+    <section id="game" class="screen hidden">
+      <div class="section-head"><div><div class="eyebrow">CASE FILE <span id="roundNumber">01</span></div><h2 id="caseTitle">THE UNKNOWN</h2></div><div class="room-tag">ROOM <b id="gameRoomCode">-----</b></div></div>
+      <div class="game-grid">
+        <div class="panel main-panel">
+          <div class="panel-kicker">RECOVERED STATEMENT</div>
+          <p id="storyText" class="story"></p>
+          <div class="question" id="questionText"></div>
+          <div id="choices" class="choices"></div>
+          <p id="answerStatus" class="muted" aria-live="polite">Choose the clue that seems least reliable.</p>
+          <div id="resultBox" class="result-box hidden"></div>
+          <div class="host-actions"><button id="revealBtn" class="button primary">REVEAL FINDINGS</button><button id="nextBtn" class="button secondary hidden">NEXT CASE →</button></div>
+        </div>
+        <aside class="panel side-panel"><div class="panel-kicker">LIVE INVESTIGATORS</div><div id="gamePlayers" class="player-list"></div><div class="rule"><b id="yourScore">0</b><span>YOUR POINTS</span></div><p class="muted tiny">Your score updates after each answer.</p></aside>
+      </div>
+    </section>
+
+    <section id="finished" class="screen hidden">
+      <div class="eyebrow">INVESTIGATION COMPLETE</div><h2 class="finish-title">THE TRUTH<br>IS <em>COMPLICATED.</em></h2>
+      <div class="panel main-panel"><div class="panel-kicker">FINAL RANKING</div><div id="finalPlayers" class="player-list"></div><button id="homeBtn" class="button primary wide">RETURN TO MAIN MENU</button></div>
+    </section>
+  </main>
+  <footer><span>AN EXPERIMENT IN PERCEPTION</span><span>THE WORLD IS LYING © 2026</span></footer>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/client.js"></script>
+</body>
+</html>
