@@ -218,7 +218,7 @@ function buildIslandArena(){
   const spots=[[0,0,22],[-8,0,10],[7,1,5],[-4,2,-4],[8,1,-12],[-9,0,-20],[0,2,-26],[10,0,-34],[-2,1,-42],[6,2,-52]];
   spots.forEach((p,i)=>{
     const r=i===0?8:5.3;
-    cylinder(p[0],p[1]-.5,p[2],r,1.1,i%2?mats.blue:mats.safe);
+    cylinder(p[0],p[1]-.5,p[2],r,1.1,i%2?mats.blue:mats.safe);\n    platforms.push({x:p[0],y:p[1]-.5,z:p[2],w:r*2,h:1.1,d:r*2,top:p[1]+.05,bottom:p[1]-1.05});
     const glow=cylinder(p[0],p[1]+.08,p[2],r*.75,.08,mats.cyan);glow.position.y=p[1]+.08;
   });
   const danger=new THREE.Mesh(new THREE.CylinderGeometry(30,30,.5,48),new THREE.MeshStandardMaterial({color:0xb63748,emissive:0x601020,emissiveIntensity:1,transparent:true,opacity:.75}));
@@ -266,7 +266,7 @@ function buildMemoryMaze(){
   },5200);
 }
 function buildGravityCourse(){
-  box(0,-.5,0,18,1,35,mats.dark);
+  box(0,-.5,0,18,1,50,mats.dark);
   box(0,13.3,-28,18,1,38,mats.blue);
   for(let i=0;i<8;i++){
     const z=10-i*10;
