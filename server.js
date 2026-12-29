@@ -84,9 +84,10 @@ function startStage(room, index, qualifiedIds) {
     p.progress = 0;
     p.tags = 0;
     p.role = "runner";
-    p.x = (Math.random() - 0.5) * 8;
+    p.x = (Math.random() - 0.5) * 4;
     p.y = 1;
-    p.z = 22 + Math.random() * 5;
+    // Spawn safely on the first platform instead of beyond its edge.
+    p.z = 18 + Math.random() * 2;
   }
   if (index === 1 && active.length > 2) {
     const shuffled = [...active].sort(() => Math.random() - 0.5);
