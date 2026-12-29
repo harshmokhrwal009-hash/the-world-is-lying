@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d16">
-  <meta name="description" content="A 16-player third-person reality-bending tournament across seven worlds.">
-  <title>THE WORLD IS LYING — Reality Tournament</title>
+  <meta name="theme-color" content="#0b1019">
+  <meta name="description" content="THE WORLD IS LYING — a third-person reality-bending action adventure. Play solo or with friends.">
+  <title>THE WORLD IS LYING — Action Adventure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,62 +16,57 @@
   <div class="world-vignette"></div>
   <header class="topbar">
     <a class="brand" href="/"><span class="brand-mark">W</span><span>THE WORLD<br><b>IS LYING</b></span></a>
-    <div class="top-status"><i></i><span>REALITY TOURNAMENT</span><b>16 PLAYERS MAX</b></div>
+    <div class="top-status"><i></i><span>REALITY BREACH DETECTED</span><b>BUILD 01</b></div>
   </header>
 
   <main>
     <section id="home" class="screen home-screen">
-      <div class="eyebrow"><span class="eyebrow-line"></span> SEVEN WORLDS. ONE CHAMPION.</div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> A REALITY-BENDING ACTION ADVENTURE</div>
       <h1>THE WORLD<br>IS <em>LYING.</em></h1>
-      <p class="intro">Reality is breaking. Race, hide, survive and outsmart the world across seven impossible stages. Only one player can claim the crown.</p>
-      <div class="home-actions">
-        <div class="name-wrap"><label for="playerName">PLAYER CODENAME</label><input id="playerName" maxlength="16" placeholder="Enter your name" autocomplete="nickname"></div>
-        <button id="createBtn" class="button primary">CREATE TOURNAMENT <span>↗</span></button>
+      <p class="intro">The city is not what it seems. Fight corrupted machines, shift between realities and uncover what waits beneath the illusion.</p>
+      <div class="name-wrap"><label for="playerName">PLAYER NAME</label><input id="playerName" maxlength="16" placeholder="Enter your name" autocomplete="nickname"></div>
+      <div class="mode-grid">
+        <button id="soloBtn" class="mode-card featured"><span class="mode-icon">01</span><strong>PLAY SOLO</strong><small>Start your own campaign</small><b>PLAY NOW ↗</b></button>
+        <button id="createBtn" class="mode-card"><span class="mode-icon">02</span><strong>CREATE CO-OP</strong><small>Invite up to 3 friends</small><b>CREATE ROOM ↗</b></button>
       </div>
-      <div class="join-wrap"><input id="roomCode" maxlength="5" placeholder="ENTER ROOM CODE" aria-label="Room code"><button id="joinBtn" class="button secondary">JOIN FRIENDS</button></div>
+      <div class="join-wrap"><input id="roomCode" maxlength="5" placeholder="ENTER FRIEND'S ROOM CODE" aria-label="Room code"><button id="joinBtn" class="button secondary">JOIN CO-OP</button></div>
       <p id="homeError" class="error" role="alert"></p>
-      <div class="feature-strip"><span>01 / RACE</span><span>02 / HIDE</span><span>03 / SURVIVE</span><span>04 / DRIVE</span><span>05 / REMEMBER</span><span>06 / DEFY</span><span>07 / WIN</span></div>
+      <div class="feature-strip"><span>THIRD-PERSON COMBAT</span><span>REALITY SHIFT</span><span>SOLO CAMPAIGN</span><span>4-PLAYER CO-OP</span></div>
     </section>
 
     <section id="lobby" class="screen hidden">
-      <div class="section-head"><div><div class="eyebrow">TOURNAMENT LOBBY</div><h2>GATHER YOUR TEAM</h2></div><div class="room-tag">ROOM <b id="roomCodeLabel">-----</b></div></div>
-      <div class="lobby-grid">
-        <div class="glass-panel lobby-main">
-          <div class="panel-kicker">SHARE THIS ACCESS CODE</div>
-          <div class="big-code" id="bigRoomCode">-----</div>
-          <div class="lobby-row"><span>PLAYERS IN LOBBY</span><b id="playerCount">1 / 16</b></div>
-          <div id="playerList" class="player-list"></div>
-          <button id="startBtn" class="button primary wide">START THE TOURNAMENT <span>↗</span></button>
-          <p id="lobbyNote" class="muted tiny">The host can start when at least two players have joined.</p>
-        </div>
-        <aside class="glass-panel stage-preview">
-          <div class="panel-kicker">YOUR SEVEN-STAGE JOURNEY</div>
-          <div id="stagePreview" class="stage-list"></div>
-          <div class="lobby-note">Qualify to move forward. Fall behind and your run is over. The final survivor becomes Reality Champion.</div>
-        </aside>
+      <div class="section-head"><div><div class="eyebrow">CO-OP SQUAD</div><h2>THE LOST CITY</h2><p class="muted">Invite your friends. The host can launch the mission.</p></div><div class="room-tag">CODE <b id="roomCodeLabel">-----</b></div></div>
+      <div class="glass-panel lobby-main">
+        <div class="panel-kicker">SHARE THIS ROOM CODE</div>
+        <div class="big-code" id="bigRoomCode">-----</div>
+        <div class="lobby-row"><span>SQUAD MEMBERS</span><b id="playerCount">1 / 4</b></div>
+        <div id="playerList" class="player-list"></div>
+        <button id="startBtn" class="button primary wide">START MISSION ↗</button>
+        <button id="cancelLobbyBtn" class="button secondary wide">BACK TO MENU</button>
+        <p id="lobbyNote" class="muted tiny">Share the code with friends to invite them.</p>
       </div>
     </section>
 
     <section id="game" class="screen game-screen hidden">
       <div class="game-topline">
-        <div><div class="eyebrow" id="stageEyebrow">STAGE 01 / 07</div><h2 id="stageTitle">THE IMPOSSIBLE RUN</h2><p id="stageDescription" class="stage-description"></p></div>
-        <div class="game-meta"><div class="room-tag">ROOM <b id="gameRoomCode">-----</b></div><div class="timer-box"><span>TIME LEFT</span><b id="timer">01:15</b></div></div>
+        <div><div class="eyebrow">MISSION 01 / THE LOST CITY</div><h2 id="missionTitle">FIND THE CORE</h2><p id="missionDescription" class="stage-description">Defeat the corrupted sentinels and reach the sealed Core gate.</p></div>
+        <div class="game-meta"><div class="room-tag" id="gameModeLabel">SOLO CAMPAIGN</div><div class="timer-box"><span>ELIMINATED</span><b id="killCount">0 / 5</b></div></div>
       </div>
       <div class="game-hud">
-        <div class="hud-card"><span>QUALIFIED</span><b id="qualifiedCount">0 / 12</b></div>
-        <div class="hud-card"><span>YOUR STATUS</span><b id="yourStatus">RUNNER</b></div>
-        <div class="hud-card"><span>YOUR SCORE</span><b id="yourScore">0</b></div>
+        <div class="hud-card health-card"><span>VITALITY</span><b id="healthValue">100</b><div class="health-track"><i id="healthBar"></i></div></div>
+        <div class="hud-card"><span>ENERGY</span><b id="energyValue">100</b></div>
+        <div class="hud-card"><span>REALITY</span><b id="realityValue">STABLE</b></div>
+        <div class="hud-card"><span>SQUAD</span><b id="squadCount">1</b></div>
       </div>
-      <div class="controls-hint"><b>W A S D</b> MOVE <b>SPACE</b> JUMP <b>SHIFT</b> BOOST <b>MOUSE</b> LOOK</div>
-      <div id="roleBanner" class="role-banner hidden"></div>
-      <div id="eliminated" class="eliminated hidden"><div class="eliminated-card"><span class="panel-kicker">TOURNAMENT OVER</span><h2>YOU'RE OUT</h2><p>You can watch the remaining players finish their run.</p></div></div>
-      <div id="winner" class="winner hidden"><div class="winner-card"><span class="panel-kicker">REALITY CHAMPION</span><h2 id="winnerName">CHAMPION</h2><p>The world tried to fool you. You made it through.</p><button id="returnBtn" class="button primary">RETURN TO LOBBY</button></div></div>
-      <div id="stageToast" class="stage-toast hidden"></div>
-      <div class="mini-leaderboard"><div class="panel-kicker">PLAYERS</div><div id="gamePlayers" class="mini-player-list"></div></div>
+      <div class="objective-pill"><span class="objective-dot"></span><span id="objectiveText">OBJECTIVE: ELIMINATE THE 5 SENTINELS</span></div>
+      <div class="controls-hint"><b>W A S D</b> MOVE <b>MOUSE</b> AIM <b>CLICK</b> ATTACK <b>Q</b> REALITY SHIFT <b>SHIFT</b> DODGE <b>SPACE</b> JUMP</div>
+      <div id="crosshair" class="crosshair">＋</div>
+      <div id="gameToast" class="stage-toast hidden"></div>
+      <div id="gameOver" class="overlay hidden"><div class="result-card"><span class="panel-kicker">MISSION STATUS</span><h2 id="resultTitle">MISSION COMPLETE</h2><p id="resultText">The first breach has been contained.</p><button id="replayBtn" class="button primary">PLAY AGAIN ↗</button><button id="menuBtn" class="button secondary">MAIN MENU</button></div></div>
+      <div class="squad-panel"><div class="panel-kicker">SQUAD</div><div id="squadList"></div></div>
     </section>
   </main>
-
-  <footer><span>SEVEN STAGES. ONE REALITY CHAMPION.</span><span>THE WORLD IS LYING © 2026</span></footer>
+  <footer><span>ONE CITY. TWO REALITIES. ONE TRUTH.</span><span>THE WORLD IS LYING © 2026</span></footer>
   <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="/client.js"></script>
 </body>
