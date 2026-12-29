@@ -189,18 +189,28 @@ function buildRaceCourse(final=false){
   const xs=final?[0,5,-4,4,-5,0,3,-2,0]:[0,4,-3,3,-4,0,4,-2,0];
   for(let i=0;i<xs.length;i++){
     const z=18-i*12;
-    const width=i===0||i===xs.length-1?12:8;
-    const p=box(xs[i],i%3===0?0:1.1,z,width,.9,8,i%2?mats.dark:mats.metal);
+    // Wider, deeper platforms make jumps more forgiving while keeping the zig-zag course.
+    const startOrFinish=i===0||i===xs.length-1;
+    const width=startOrFinish?17:11;
+    const depth=startOrFinish?13:10;
+    const y=i%3===0?0:1.1;
+    const top=y+.45;
+    box(xs[i],y,z,width,.9,depth,i%2?mats.dark:mats.metal);
+    // Warm metallic front/back trim and softly glowing side rails.
+    box(xs[i],top+.06,z-depth/2,width,.12,.22,mats.gold,false);
+    box(xs[i],top+.06,z+depth/2,width,.12,.22,mats.gold,false);
+    box(xs[i]-width/2,top+.08,z,.18,.16,depth,mats.cyan,false);
+    box(xs[i]+width/2,top+.08,z,.18,.16,depth,mats.cyan,false);
     if(i>0&&i<xs.length-1){
-      const railL=box(xs[i]-width/2,.85,z,0.25,1.5,8,mats.cyan,false);
-      const railR=box(xs[i]+width/2,.85,z,0.25,1.5,8,mats.cyan,false);
+      box(xs[i]-width/2,.85,z,.25,1.5,depth,mats.cyan,false);
+      box(xs[i]+width/2,.85,z,.25,1.5,depth,mats.cyan,false);
     }
     if(i%2===1){
-      const bar=box(xs[i]*.5,.8,z-4,5,.35,.45,mats.red,false);
+      const bar=box(xs[i]*.5,.8,z-depth/2,5,.35,.45,mats.red,false);
       movingObjects.push({mesh:bar,kind:"bar",baseX:bar.position.x,baseZ:bar.position.z,phase:i});
     }
   }
-  portal(final?-88:-88);
+  portal(-88);
 }
 function buildWarehouse(){
   box(0,-.5,-12,52,1,78,mats.floor);
