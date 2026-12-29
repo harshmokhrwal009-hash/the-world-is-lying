@@ -1,16 +1,33 @@
 # THE WORLD IS LYING
 
-A multiplayer mystery browser game where players investigate strange reports, compare clues, and decide which evidence deserves further scrutiny.
+A browser-based, third-person multiplayer tournament where up to 16 players compete across seven reality-bending stages.
 
-## Current prototype
+## Current playable prototype
 
-- Create a private room or join with a five-character code.
-- Play with up to 8 people in a room.
-- Host-controlled rounds and case reveals.
-- Three mystery cases in the first prototype.
-- Live player list and scoring (+100 for a correct answer).
-- Final ranking.
-- Responsive dark, futuristic interface.
+- Three-dimensional browser scene powered by Three.js.
+- Third-person camera with mouse look.
+- Keyboard movement: WASD / arrow keys.
+- Space to jump; Shift to sprint or boost.
+- Multiplayer rooms with five-character invite codes.
+- Up to 16 players in a tournament.
+- Seven different stages:
+  1. The Impossible Run — floating sky-city parkour.
+  2. The Living Objects — seekers hunt runners in a warehouse.
+  3. The Last Island — survive across floating islands.
+  4. Neon Overdrive — fast neon circuit race.
+  5. The Memory Maze — memorize and cross a safe-tile route.
+  6. Gravity Nightmare — floor-to-ceiling gravity course.
+  7. The Reality Breaker — final race for the Reality Champion title.
+- Server-managed qualification, elimination, timers and winner selection.
+- A third-person player avatar and live remote-player positions.
+- A cinematic dark sci-fi interface and procedural 3D environments.
+
+## Controls
+
+- **W / A / S / D** or arrow keys: move.
+- **Mouse:** look around (click the 3D view to capture the mouse).
+- **Space:** jump.
+- **Shift:** sprint; in Neon Overdrive it also activates a short boost.
 
 ## Run locally
 
@@ -18,7 +35,7 @@ You need Node.js 18 or newer.
 
 1. Clone or download this repository.
 2. Open a terminal in the project folder.
-3. Install dependencies:
+3. Install the server dependencies:
 
    ```bash
    npm install
@@ -30,17 +47,19 @@ You need Node.js 18 or newer.
    npm start
    ```
 
-5. Open http://localhost:3000 in your browser.
-6. Open the same address in another browser/device on the same network to test multiplayer locally.
+5. Open http://localhost:3000.
+6. Open the same address in another browser or device to test multiplayer.
+
+The browser loads Three.js from jsDelivr, so an internet connection is needed for the 3D client.
 
 ## Project files
 
-- `server.js` — Express and Socket.IO multiplayer server.
-- `public/index.html` — game screens and interface.
-- `public/styles.css` — visual design and responsive layout.
-- `public/client.js` — browser-side multiplayer interactions.
-- `package.json` — dependencies and run scripts.
+- `server.js` — Express, Socket.IO rooms, 16-player limit, stage timers and tournament qualification.
+- `public/index.html` — home, lobby and game HUD.
+- `public/styles.css` — responsive cinematic interface.
+- `public/client.js` — Three.js world, third-person movement, stage maps and multiplayer client.
+- `package.json` — server dependencies and start command.
 
-## Important
+## Prototype limitations
 
-This is an early playable prototype. It currently stores rooms in server memory, so rooms and scores reset when the server restarts. Public online multiplayer requires deploying the Node.js server to a host that supports persistent WebSocket connections.
+This is the first playable foundation, not a finished commercial game. The environments are procedurally built from 3D geometry rather than custom high-detail art assets. Movement and collision are lightweight browser-game physics. The tournament server currently stores rooms in memory, so active matches reset if the server restarts. Reconnection recovery, persistent accounts, matchmaking, audio, mobile touch controls, optimized assets and advanced anti-cheat are future work.
