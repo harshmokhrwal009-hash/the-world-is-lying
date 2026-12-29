@@ -89,10 +89,17 @@ io.on("connection", socket => {
     room.enemies[enemyId] = Math.max(0, (room.enemies[enemyId] ?? 100) - damage);
     io.to(room.code).emit("enemy:update", { enemyId, health: room.enemies[enemyId] });
     if (Object.values(room.enemies).every(h => h <= 0)) {
-      room.status = "completed";
-      io.to(room.code).emit("mission:complete", { mission: room.mission });
-      sendRoom(room);
+      io.to(room.code).emit("core:unlocked", { mission: room.mission });
     }
+  });
+
+  socket.on("mission:extract", ({ code } = {}) => {
+    const room = rooms.get(String(code || "").toUpperCase());
+    if (!room || room.status !== "playing" || !room.players.has(socket.id)) return;
+    if (!Object.values(room.enemies).every(h => h <= 0)) return;
+    room.status = "completed";
+    io.to(room.code).emit("mission:complete", { mission: room.mission });
+    sendRoom(room);
   });
 
   socket.on("disconnect", () => {
