@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1019">
-  <meta name="description" content="THE WORLD IS LYING — a third-person reality-bending action adventure. Play solo or with friends.">
+  <meta name="description" content="THE WORLD IS LYING — an original third-person sci-fi survival shooter. Play solo or squad up.">
   <title>THE WORLD IS LYING — Action Adventure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,17 +21,17 @@
 
   <main>
     <section id="home" class="screen home-screen">
-      <div class="eyebrow"><span class="eyebrow-line"></span> A REALITY-BENDING ACTION ADVENTURE</div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> LAST SQUAD STANDING · SCI-FI SURVIVAL</div>
       <h1>THE WORLD<br>IS <em>LYING.</em></h1>
-      <p class="intro">The city is not what it seems. Fight corrupted machines, shift between realities and uncover what waits beneath the illusion.</p>
+      <p class="intro">Drop into the Lost City, collect energy supplies, switch blaster modes and survive waves of corrupted rivals. The arena is only the beginning.</p>
       <div class="name-wrap"><label for="playerName">PLAYER NAME</label><input id="playerName" maxlength="16" placeholder="Enter your name" autocomplete="nickname"></div>
       <div class="mode-grid">
-        <button id="soloBtn" class="mode-card featured"><span class="mode-icon">01</span><strong>PLAY SOLO</strong><small>Start your own campaign</small><b>PLAY NOW ↗</b></button>
-        <button id="createBtn" class="mode-card"><span class="mode-icon">02</span><strong>CREATE CO-OP</strong><small>Invite up to 3 friends</small><b>CREATE ROOM ↗</b></button>
+        <button id="soloBtn" class="mode-card featured"><span class="mode-icon">01</span><strong>SOLO SURVIVAL</strong><small>Face the city alone · AI rivals</small><b>DROP IN ↗</b></button>
+        <button id="createBtn" class="mode-card"><span class="mode-icon">02</span><strong>SQUAD DROP</strong><small>Team up with up to 3 friends</small><b>FORM SQUAD ↗</b></button>
       </div>
       <div class="join-wrap"><input id="roomCode" maxlength="5" placeholder="ENTER FRIEND'S ROOM CODE" aria-label="Room code"><button id="joinBtn" class="button secondary">JOIN CO-OP</button></div>
       <p id="homeError" class="error" role="alert"></p>
-      <div class="feature-strip"><span>THIRD-PERSON COMBAT</span><span>REALITY SHIFT</span><span>SOLO CAMPAIGN</span><span>4-PLAYER CO-OP</span></div>
+      <div class="feature-strip"><span>THIRD-PERSON BLASTER COMBAT</span><span>LOOT & SUPPLIES</span><span>SOLO SURVIVAL</span><span>4-PLAYER SQUADS</span></div>
     </section>
 
     <section id="lobby" class="screen hidden">
@@ -50,16 +50,16 @@
     <section id="game" class="screen game-screen hidden">
       <div class="game-topline">
         <div><div class="eyebrow">MISSION 01 / THE LOST CITY</div><h2 id="missionTitle">FIND THE CORE</h2><p id="missionDescription" class="stage-description">Defeat the corrupted sentinels and reach the sealed Core gate.</p></div>
-        <div class="game-meta"><div class="room-tag" id="gameModeLabel">SOLO CAMPAIGN</div><div class="timer-box"><span>ELIMINATED</span><b id="killCount">0 / 5</b></div></div>
+        <div class="game-meta"><div class="room-tag" id="gameModeLabel">SOLO CAMPAIGN</div><div class="timer-box"><span>RIVALS CLEARED</span><b id="killCount">0 / 5</b></div><div class="timer-box ammo-box"><span>BLASTER / AMMO</span><b id="ammoValue">24 / 96</b></div></div>
       </div>
       <div class="game-hud">
         <div class="hud-card health-card"><span>VITALITY</span><b id="healthValue">100</b><div class="health-track"><i id="healthBar"></i></div></div>
-        <div class="hud-card"><span>ENERGY</span><b id="energyValue">100</b></div>
+        <div class="hud-card"><span>ENERGY</span><b id="energyValue">100</b></div><div class="hud-card"><span>LOADOUT</span><b id="weaponValue">PULSE</b></div>
         <div class="hud-card"><span>REALITY</span><b id="realityValue">STABLE</b></div>
         <div class="hud-card"><span>SQUAD</span><b id="squadCount">1</b></div>
       </div>
-      <div class="objective-pill"><span class="objective-dot"></span><span id="objectiveText">OBJECTIVE: ELIMINATE THE 5 SENTINELS</span></div>
-      <div class="controls-hint"><b>W A S D</b> MOVE <b>MOUSE</b> AIM <b>CLICK</b> ATTACK <b>Q</b> REALITY SHIFT <b>SHIFT</b> DODGE <b>E</b> ENERGY PULSE <b>SPACE</b> JUMP</div>
+      <div class="objective-pill"><span class="objective-dot"></span><span id="objectiveText">OBJECTIVE: CLEAR THE RIVALS</span></div>
+      <div class="controls-hint"><b>W A S D</b> MOVE <b>MOUSE</b> AIM <b>CLICK</b> FIRE <b>R</b> RELOAD <b>1 / 2</b> SWITCH BLASTER <b>Q</b> REALITY SHIFT <b>E</b> ENERGY PULSE <b>SHIFT</b> DODGE <b>SPACE</b> JUMP</div>
       <div id="crosshair" class="crosshair">＋</div>
       <div id="gameToast" class="stage-toast hidden"></div>
       <div id="gameOver" class="overlay hidden"><div class="result-card"><span class="panel-kicker">MISSION STATUS</span><h2 id="resultTitle">MISSION COMPLETE</h2><p id="resultText">The first breach has been contained.</p><button id="replayBtn" class="button primary">PLAY AGAIN ↗</button><button id="menuBtn" class="button secondary">MAIN MENU</button></div></div>
