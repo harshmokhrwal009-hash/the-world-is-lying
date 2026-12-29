@@ -23,7 +23,7 @@
     <section id="home" class="screen home-screen">
       <div class="eyebrow"><span class="eyebrow-line"></span> BATTLE ARENA · SURVIVE THE BREACH</div>
       <h1>THE WORLD<br>IS <em>LYING.</em></h1>
-      <p class="intro">Drop into the Lost City, collect energy supplies, switch blaster modes and survive waves of corrupted rivals. The arena is only the beginning.</p>
+      <p class="intro">Enter the Lost City, choose from five original energy weapons, collect supplies and survive as the safe zone closes around the arena. Squad up or face the breach alone.</p>
       <div class="season-chip"><span class="season-pulse"></span> SEASON 01 <b>BREACH PROTOCOL</b><span class="season-live">● LIVE</span></div>
       <div class="name-wrap"><label for="playerName">PLAYER NAME</label><input id="playerName" maxlength="16" placeholder="Enter your name" autocomplete="nickname"></div>
       <div class="character-select"><div class="select-heading"><span>CHOOSE YOUR OPERATIVE</span><small>CHARACTER STYLE</small></div><div class="character-options"><button class="character-card selected" data-skin="volt"><span class="character-art volt-art">V</span><b>VOLT</b><small>STORM RUNNER</small></button><button class="character-card" data-skin="nova"><span class="character-art nova-art">N</span><b>NOVA</b><small>PHASE GUARD</small></button><button class="character-card" data-skin="shade"><span class="character-art shade-art">S</span><b>SHADE</b><small>NIGHT OPS</small></button></div></div>
@@ -52,7 +52,7 @@
     <section id="game" class="screen game-screen hidden">
       <div class="game-topline">
         <div><div class="eyebrow">MISSION 01 / THE LOST CITY</div><h2 id="missionTitle">FIND THE CORE</h2><p id="missionDescription" class="stage-description">Defeat the corrupted sentinels and reach the sealed Core gate.</p></div>
-        <div class="game-meta"><div class="room-tag" id="gameModeLabel">SOLO CAMPAIGN</div><div class="timer-box"><span>RIVALS CLEARED</span><b id="killCount">0 / 5</b></div><div class="timer-box ammo-box"><span>BLASTER / AMMO</span><b id="ammoValue">24 / 96</b></div></div>
+        <div class="game-meta"><div class="room-tag" id="gameModeLabel">SOLO CAMPAIGN</div><div class="timer-box"><span>RIVALS CLEARED</span><b id="killCount">0 / 5</b></div><div class="timer-box"><span>SAFE ZONE</span><b id="zoneValue">4:00</b></div><div class="timer-box ammo-box"><span>WEAPON / AMMO</span><b id="ammoValue">24 / 120</b></div></div>
       </div>
       <div class="game-hud">
         <div class="hud-card health-card"><span>VITALITY</span><b id="healthValue">100</b><div class="health-track"><i id="healthBar"></i></div></div>
@@ -61,7 +61,7 @@
         <div class="hud-card"><span>SQUAD</span><b id="squadCount">1</b></div>
       </div>
       <div class="objective-pill"><span class="objective-dot"></span><span id="objectiveText">OBJECTIVE: CLEAR THE RIVALS</span></div>
-      <div class="controls-hint"><b>W A S D</b> MOVE <b>MOUSE</b> AIM <b>CLICK</b> FIRE <b>R</b> RELOAD <b>1 / 2</b> SWITCH BLASTER <b>Q</b> REALITY SHIFT <b>E</b> ENERGY PULSE <b>SHIFT</b> DODGE <b>SPACE</b> JUMP</div>
+      <div class="controls-hint"><b>W A S D</b> MOVE <b>MOUSE</b> AIM <b>CLICK</b> FIRE <b>R</b> RELOAD <b>1–5</b> CHANGE WEAPON <b>Q</b> REALITY SHIFT <b>E</b> ENERGY PULSE <b>SHIFT</b> DODGE <b>SPACE</b> JUMP</div>
       <div id="crosshair" class="crosshair">＋</div>
       <div id="gameToast" class="stage-toast hidden"></div>
       <div id="gameOver" class="overlay hidden"><div class="result-card"><span class="panel-kicker">MISSION STATUS</span><h2 id="resultTitle">MISSION COMPLETE</h2><p id="resultText">The first breach has been contained.</p><button id="replayBtn" class="button primary">PLAY AGAIN ↗</button><button id="menuBtn" class="button secondary">MAIN MENU</button></div></div>
