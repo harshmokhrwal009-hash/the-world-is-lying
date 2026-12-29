@@ -568,4 +568,5 @@ function buildMenuWorld(){
 }
 buildMenuWorld();
 animate();
-\ndocument.addEventListener("click",e=>{if(!$("game").classList.contains("hidden")&&!pointerLocked&&!e.target.closest("button,input,a")&&canvas.requestPointerLock)canvas.requestPointerLock();});\n
+
+document.addEventListener("click",e=>{if(!$("game").classList.contains("hidden")&&!pointerLocked&&!e.target.closest("button,input,a")&&canvas.requestPointerLock)canvas.requestPointerLock();});
