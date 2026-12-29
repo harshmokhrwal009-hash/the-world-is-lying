@@ -111,15 +111,15 @@ function material(color,roughness=0.72,metalness=0.08,emissive=0x000000){
   return new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:0.6});
 }
 const mats = {
-  floor:material(0x1b2b3a,.92,.08),
-  dark:material(0x101c2a,.8,.2),
-  metal:material(0x52697c,.35,.72),
-  cyan:material(0x39c9c9,.32,.55,0x0a666b),
-  blue:material(0x416fbd,.38,.45,0x10234e),
-  gold:material(0xd6a84f,.38,.5,0x654014),
-  red:material(0xa73c50,.45,.3,0x3a0913),
-  safe:material(0x267f78,.4,.3,0x0d453e),
-  unsafe:material(0x8f3349,.5,.25,0x5a0a22)
+  floor:material(0x252438,.92,.12),
+  dark:material(0x171827,.8,.24),
+  metal:material(0x77728a,.35,.72),
+  cyan:material(0x42e6c5,.32,.55,0x08765e),
+  blue:material(0x7956d8,.38,.45,0x29105e),
+  gold:material(0xffc45e,.38,.5,0x805018),
+  red:material(0xff5b72,.45,.3,0x641326),
+  safe:material(0x42b879,.4,.3,0x105a36),
+  unsafe:material(0xc34b72,.5,.25,0x68152f)
 };
 function addLight(){
   scene.add(new THREE.HemisphereLight(0xc9e6ff,0x182333,1.45));
@@ -129,8 +129,10 @@ function addLight(){
   sun.shadow.camera.left=-100; sun.shadow.camera.right=100;
   sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100;
   scene.add(sun);
-  const rim=new THREE.PointLight(0x4bd8e5,75,120);
+  const rim=new THREE.PointLight(0xff8b58,85,130);
   rim.position.set(18,15,-35); scene.add(rim);
+  const accent=new THREE.PointLight(0x9c72ff,65,110);
+  accent.position.set(-24,10,20);scene.add(accent);
 }
 function box(x,y,z,w,h,d,mat,collide=true){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
@@ -152,12 +154,12 @@ function portal(z=-82){
 }
 function addPlayerMesh(id,isLocal=false,color=0x8de9e3){
   const group=new THREE.Group();
-  const suit=new THREE.MeshStandardMaterial({color,roughness:.48,metalness:.25,emissive:isLocal?0x123f43:0x000000,emissiveIntensity:.55});
+  const suit=new THREE.MeshStandardMaterial({color:isLocal?0xf4d58a:color,roughness:.38,metalness:.42,emissive:isLocal?0x6a3b13:0x07151d,emissiveIntensity:.7});
   const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.0,5,10),suit);
   body.position.y=1.12; body.castShadow=true; group.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),new THREE.MeshStandardMaterial({color:0xd8e4e8,roughness:.5,metalness:.12}));
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),new THREE.MeshStandardMaterial({color:0xf1e8d8,roughness:.5,metalness:.12}));
   head.position.y=2.05;head.castShadow=true;group.add(head);
-  const visor=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.12),new THREE.MeshStandardMaterial({color:0x162b3d,metalness:.8,roughness:.2,emissive:0x2aaeb6,emissiveIntensity:.45}));
+  const visor=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.12),new THREE.MeshStandardMaterial({color:0x241b38,metalness:.8,roughness:.2,emissive:0xff8a4c,emissiveIntensity:.75}));
   visor.position.set(0,2.08,-.25);group.add(visor);
   const light=new THREE.PointLight(color,isLocal?2:0.7,4);light.position.y=1.5;group.add(light);
   group.userData={id,isLocal,target:new THREE.Vector3()};
@@ -285,8 +287,9 @@ function buildStage(index){
   addArchitecture();
   stageConfig=latestRoom?.stage || {};
   gravitySign=1;lastGravityFlip=-1;memoryShown=false;localFinished=false;
-  scene.background=new THREE.Color(index===3?0x07142a:index===1?0x101a27:index===4?0x111c2c:0x091523);
-  scene.fog=new THREE.FogExp2(scene.background, index===1?.008:.012);
+  const skyColors=[0x211735,0x192c32,0x302044,0x171d38,0x35202b,0x182d3a,0x281a37];
+  scene.background=new THREE.Color(skyColors[index]||0x211735);
+  scene.fog=new THREE.FogExp2(scene.background, index===1?.006:.009);
   if(index===0)buildRaceCourse(false);
   if(index===1)buildWarehouse();
   if(index===2)buildIslandArena();
@@ -429,16 +432,18 @@ function updateMovement(dt){
   const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   const len=Math.hypot(forward,side)||1;
   const f=forward/len,s=side/len;
-  const speedBase=activeStage===3?14:10;
-  let speed=keys.ShiftLeft||keys.ShiftRight?speedBase*1.35:speedBase;
+  // Slower top speed and stronger braking make keyboard movement precise.
+  const speedBase=activeStage===3?10:7.2;
+  let speed=keys.ShiftLeft||keys.ShiftRight?speedBase*1.25:speedBase;
   if(activeStage===3&&Date.now()>boostReady&&(keys.ShiftLeft||keys.ShiftRight)){boostUntil=Date.now()+700;boostReady=Date.now()+3500;}
-  if(Date.now()<boostUntil)speed=22;
+  if(Date.now()<boostUntil)speed=15;
   const forwardX=-Math.sin(local.yaw),forwardZ=-Math.cos(local.yaw);
   const rightX=Math.cos(local.yaw),rightZ=-Math.sin(local.yaw);
   const targetX=(forwardX*f+rightX*s)*speed;
   const targetZ=(forwardZ*f+rightZ*s)*speed;
-  local.vx=THREE.MathUtils.damp(local.vx,targetX,12,dt);
-  local.vz=THREE.MathUtils.damp(local.vz,targetZ,12,dt);
+  const controlSharpness=(forward||side)?16:24;
+  local.vx=THREE.MathUtils.damp(local.vx,targetX,controlSharpness,dt);
+  local.vz=THREE.MathUtils.damp(local.vz,targetZ,controlSharpness,dt);
   const oldX=local.x,oldY=local.y,oldZ=local.z;
   local.x+=local.vx*dt;local.z+=local.vz*dt;
   // Basic solid-wall collision keeps players inside the maze and track.
@@ -524,10 +529,10 @@ function updateWorld(dt){
 }
 function updateCamera(dt){
   if(!localMesh)return;
-  const distance=9.5;
+  const distance=8.2;
   const desired=new THREE.Vector3(
     local.x+Math.sin(local.yaw)*distance,
-    local.y+4.2+local.pitch*3,
+    local.y+3.5+local.pitch*2.5,
     local.z+Math.cos(local.yaw)*distance
   );
   camera.position.lerp(desired,Math.min(1,dt*5));
