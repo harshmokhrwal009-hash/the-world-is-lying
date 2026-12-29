@@ -49,6 +49,7 @@ let lastNetSend = 0;
 let worldTime = 0;
 let kills = 0;
 let missionEnded = false;
+let extractionSent = false;
 let toastTimer = 0;
 const enemyStarts = [
   {id:"sentinel-1",x:-11,z:-13},{id:"sentinel-2",x:10,z:-19},
@@ -157,8 +158,8 @@ function buildCity(){
   // Hidden phase objects: visible only when reality is shifted.
   for(let i=0;i<7;i++){
     const x=(i%2?1:-1)*(5+(i%3)*2),z=-8-i*9;
-    const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(1.15),mats.violet);crystal.position.set(x,2.4,z);crystal.rotation.set(.3,.5,.2);scene.add(crystal);phaseObjects.push(crystal);
-    const beam=makeBox(x,1,z,.12,2,.12,mats.violet);phaseObjects.push(beam);
+    const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(1.15),mats.violet);crystal.position.set(x,2.4,z);crystal.rotation.set(.3,.5,.2);crystal.visible=false;scene.add(crystal);phaseObjects.push(crystal);
+    const beam=makeBox(x,1,z,.12,2,.12,mats.violet);beam.visible=false;phaseObjects.push(beam);
   }
   enemyStarts.forEach(makeEnemy);
   playerMesh=makeCharacter(0xd7bd91,true);scene.add(playerMesh);playerMesh.position.set(player.x,player.y,player.z);
@@ -194,10 +195,10 @@ function showGameOver(won){
   $("resultText").textContent=won?"The Lost City is clear. The first Core fragment is yours.":"Your vitality reached zero. Regroup and try the mission again.";
   $("gameOver").classList.remove("hidden");
   if(won&&mode==="solo"){try{localStorage.setItem("twil_mission_01_complete","true");}catch{}}
-  if(mode==="coop"&&won)socket.emit("enemy:damage",{code:roomCode,enemyId:"sentinel-5",amount:0});
+
 }
 function startMission(isNetwork=false){
-  mode=isNetwork?"coop":"solo";missionEnded=false;realityShift=false;kills=0;
+  mode=isNetwork?"coop":"solo";missionEnded=false;extractionSent=false;realityShift=false;kills=0;
   player={x:0,y:0,z:12,vx:0,vy:0,vz:0,yaw:0,health:100,energy:100,onGround:true};
   attackCooldown=0;dodgeCooldown=0;pulseCooldown=0;buildCity();showScreen("game");
   $("gameModeLabel").textContent=mode==="solo"?"SOLO CAMPAIGN":"CO-OP MISSION";
@@ -331,9 +332,9 @@ function updateMovement(dt){
   player.x+=player.vx*dt;player.z+=player.vz*dt;
   player.x=THREE.MathUtils.clamp(player.x,-8.5,8.5);
   player.z=THREE.MathUtils.clamp(player.z,-82,18);
-  if(kills>=5&&player.z<-71&&!missionEnded){
+  if(kills>=5&&player.z<-71&&!missionEnded&&!extractionSent){
     if(mode==="solo")showGameOver(true);
-    else socket.emit("mission:extract",{code:roomCode});
+    else {extractionSent=true;socket.emit("mission:extract",{code:roomCode});}
   }
   if(jumpQueued&&player.onGround){player.vy=8;player.onGround=false;}jumpQueued=false;
   player.vy-=22*dt;player.y+=player.vy*dt;
