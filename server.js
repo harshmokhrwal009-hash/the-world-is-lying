@@ -4,74 +4,132 @@ const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { cors: { origin: "*" } });
 const PORT = process.env.PORT || 3000;
 
 app.use(express.static("public"));
 app.get("/health", (_req, res) => res.json({ ok: true, game: "THE WORLD IS LYING" }));
 
-const rooms = new Map();
-const challenges = [
-  {
-    title: "THE EMPTY STATION",
-    story: "A station camera shows a train arriving at 08:10. The station clock says 08:10 too. But the platform announcement claims the next train is in 20 minutes.",
-    question: "Which detail is the contradiction?",
-    clues: ["The camera and station clock show the same time.", "The announcement says the next train is in 20 minutes.", "The station has a platform."],
-    answer: 1,
-    explanation: "If a train has just arrived, the announcement may still be true—but the evidence does not prove it. The safest conclusion is that the announcement is the suspicious clue."
-  },
-  {
-    title: "THE BACKWARDS WEATHER",
-    story: "A town report says it rained all night. A garden sensor recorded completely dry soil at sunrise. A nearby river is at its usual level.",
-    question: "What should you investigate first?",
-    clues: ["Whether the garden sensor was working.", "The colour of the town hall roof.", "How many people live in the town."],
-    answer: 0,
-    explanation: "The sensor is the direct measurement that conflicts with the report. Check its reliability before deciding which source is wrong."
-  },
-  {
-    title: "THE MISSING MINUTE",
-    story: "Three witnesses describe a hallway event. One says it lasted two minutes, another says three, and a recording is labelled as a one-minute clip.",
-    question: "Which evidence is strongest to verify next?",
-    clues: ["The recording's original timestamp and duration.", "The witnesses' favourite colour.", "The hallway decoration."],
-    answer: 0,
-    explanation: "Check the original recording metadata. A label or memory can be mistaken, so verify the source before drawing a conclusion."
-  }
+const STAGES = [
+  { name: "THE IMPOSSIBLE RUN", mode: "race", description: "Sprint across a broken sky-city. Jump gaps, dodge moving barriers and reach the portal.", qualify: 12, duration: 75 },
+  { name: "THE LIVING OBJECTS", mode: "hide", description: "Two seekers hunt the runners inside a shifting warehouse. Stay out of reach until the clock ends.", qualify: 9, duration: 65 },
+  { name: "THE LAST ISLAND", mode: "survival", description: "Stay on the floating islands as the arena becomes more dangerous. Falling means elimination.", qualify: 7, duration: 65 },
+  { name: "NEON OVERDRIVE", mode: "race", description: "Race the neon circuit. Hold SHIFT for a short boost and take the cleanest line to the finish.", qualify: 5, duration: 75 },
+  { name: "THE MEMORY MAZE", mode: "memory", description: "Memorize the safe tiles, then cross the disappearing grid. One wrong tile and you're out.", qualify: 3, duration: 70 },
+  { name: "GRAVITY NIGHTMARE", mode: "gravity", description: "Gravity flips between floor and ceiling. Adapt, jump and reach the exit before everyone else.", qualify: 2, duration: 75 },
+  { name: "THE REALITY BREAKER", mode: "final", description: "The final two face the unstable course. Reach the central portal first to become Reality Champion.", qualify: 1, duration: 90 }
 ];
 
+const rooms = new Map();
 function makeCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
   for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
   return code;
 }
+function cleanName(value) {
+  return String(value || "Player").trim().replace(/[<>]/g, "").slice(0, 16) || "Player";
+}
+function activePlayers(room) {
+  return [...room.players.values()].filter(p => p.alive);
+}
 function publicRoom(room) {
+  const stage = STAGES[room.stageIndex] || null;
   return {
-    code: room.code,
-    hostId: room.hostId,
-    status: room.status,
-    round: room.round,
-    totalRounds: challenges.length,
-    current: room.current ? {
-      title: room.current.title,
-      story: room.current.story,
-      question: room.current.question,
-      clues: room.current.clues
-    } : null,
+    code: room.code, hostId: room.hostId, status: room.status,
+    stageIndex: room.stageIndex, totalStages: STAGES.length, stage,
+    stageStartedAt: room.stageStartedAt, stageDeadline: room.stageDeadline,
     players: [...room.players.values()].map(p => ({
-      id: p.id, name: p.name, score: p.score, answered: p.answered
+      id: p.id, name: p.name, score: p.score, alive: p.alive,
+      finished: p.finished, progress: p.progress, role: p.role, tags: p.tags,
+      x: p.x, y: p.y, z: p.z
     })),
-    revealed: room.reveal,
-    result: room.reveal && room.current ? {
-      answer: room.current.answer,
-      explanation: room.current.explanation
-    } : null
+    activeCount: activePlayers(room).length,
+    winnerId: room.winnerId,
+    lastStageResult: room.lastStageResult
   };
 }
 function sendRoom(room) {
   io.to(room.code).emit("room:update", publicRoom(room));
 }
-function cleanName(value) {
-  return String(value || "Player").trim().replace(/[<>]/g, "").slice(0, 16) || "Player";
+function sendPositions(room) {
+  io.to(room.code).volatile.emit("players:positions", [...room.players.values()].map(p => ({
+    id: p.id, x: p.x, y: p.y, z: p.z, alive: p.alive, role: p.role, finished: p.finished
+  })));
+}
+function rankPlayers(players) {
+  return [...players].sort((a, b) =>
+    Number(b.finished) - Number(a.finished) ||
+    b.progress - a.progress ||
+    b.tags - a.tags ||
+    b.score - a.score
+  );
+}
+function clearStageTimer(room) {
+  if (room.timer) clearTimeout(room.timer);
+  room.timer = null;
+}
+function startStage(room, index, qualifiedIds) {
+  clearStageTimer(room);
+  room.stageIndex = index;
+  room.status = "playing";
+  room.stageStartedAt = Date.now();
+  const stage = STAGES[index];
+  room.stageDeadline = room.stageStartedAt + stage.duration * 1000;
+  room.lastStageResult = null;
+  const active = [...room.players.values()].filter(p => qualifiedIds.has(p.id));
+  for (const p of room.players.values()) {
+    p.alive = qualifiedIds.has(p.id);
+    p.finished = false;
+    p.progress = 0;
+    p.tags = 0;
+    p.role = "runner";
+    p.x = (Math.random() - 0.5) * 8;
+    p.y = 1;
+    p.z = 22 + Math.random() * 5;
+  }
+  if (index === 1 && active.length > 2) {
+    const shuffled = [...active].sort(() => Math.random() - 0.5);
+    shuffled.slice(0, 2).forEach(p => { p.role = "seeker"; });
+  }
+  sendRoom(room);
+  room.timer = setTimeout(() => finishStage(room.code), stage.duration * 1000);
+  if (room.timer.unref) room.timer.unref();
+}
+function finishStage(code) {
+  const room = rooms.get(code);
+  if (!room || room.status !== "playing") return;
+  clearStageTimer(room);
+  const stage = STAGES[room.stageIndex];
+  const ranked = rankPlayers(activePlayers(room));
+  const qualified = ranked.slice(0, stage.qualify);
+  if (room.stageIndex === STAGES.length - 1) {
+    const winner = qualified[0] || rankPlayers([...room.players.values()])[0];
+    room.winnerId = winner ? winner.id : null;
+    room.status = "finished";
+    room.lastStageResult = { stage: stage.name, qualified: winner ? [winner.id] : [] };
+    if (winner) winner.score += 1000;
+    sendRoom(room);
+    return;
+  }
+  const qualifiedIds = new Set(qualified.map(p => p.id));
+  for (const p of room.players.values()) {
+    if (!qualifiedIds.has(p.id)) p.alive = false;
+    else p.score += 100;
+  }
+  room.lastStageResult = { stage: stage.name, qualified: qualified.map(p => p.id) };
+  startStage(room, room.stageIndex + 1, qualifiedIds);
+}
+function maybeAdvance(room) {
+  if (room.status !== "playing") return;
+  const stage = STAGES[room.stageIndex];
+  const active = activePlayers(room);
+  const finished = active.filter(p => p.finished).length;
+  if (stage.mode === "race" || stage.mode === "gravity" || stage.mode === "memory" || stage.mode === "final") {
+    if (finished >= stage.qualify) finishStage(room.code);
+  } else if (active.length <= stage.qualify) {
+    finishStage(room.code);
+  }
 }
 
 io.on("connection", socket => {
@@ -79,10 +137,14 @@ io.on("connection", socket => {
     let code = makeCode();
     while (rooms.has(code)) code = makeCode();
     const room = {
-      code, hostId: socket.id, status: "lobby", round: 0,
-      current: null, players: new Map(), reveal: false
+      code, hostId: socket.id, status: "lobby", stageIndex: -1,
+      stageStartedAt: null, stageDeadline: null, timer: null,
+      players: new Map(), winnerId: null, lastStageResult: null
     };
-    room.players.set(socket.id, { id: socket.id, name: cleanName(name), score: 0, answered: false });
+    room.players.set(socket.id, {
+      id: socket.id, name: cleanName(name), score: 0, alive: true,
+      finished: false, progress: 0, role: "runner", tags: 0, x: 0, y: 1, z: 22
+    });
     rooms.set(code, room);
     socket.join(code);
     done({ ok: true, code });
@@ -92,10 +154,13 @@ io.on("connection", socket => {
   socket.on("room:join", ({ code, name } = {}, done = () => {}) => {
     code = String(code || "").trim().toUpperCase();
     const room = rooms.get(code);
-    if (!room) return done({ ok: false, error: "Room not found. Check the code and try again." });
-    if (room.status !== "lobby") return done({ ok: false, error: "This game has already started." });
-    if (room.players.size >= 8) return done({ ok: false, error: "This room is full (8 players maximum)." });
-    room.players.set(socket.id, { id: socket.id, name: cleanName(name), score: 0, answered: false });
+    if (!room) return done({ ok: false, error: "Room not found. Check the code." });
+    if (room.status !== "lobby") return done({ ok: false, error: "This tournament has already started." });
+    if (room.players.size >= 16) return done({ ok: false, error: "This tournament is full (16 players maximum)." });
+    room.players.set(socket.id, {
+      id: socket.id, name: cleanName(name), score: 0, alive: true,
+      finished: false, progress: 0, role: "runner", tags: 0, x: 0, y: 1, z: 22
+    });
     socket.join(code);
     done({ ok: true, code });
     sendRoom(room);
@@ -103,61 +168,39 @@ io.on("connection", socket => {
 
   socket.on("game:start", ({ code } = {}, done = () => {}) => {
     const room = rooms.get(String(code || "").toUpperCase());
-    if (!room || room.hostId !== socket.id) return done({ ok: false, error: "Only the host can start the game." });
-    if (room.players.size < 1) return done({ ok: false, error: "At least one player is needed." });
-    room.status = "playing";
-    room.round = 0;
-    room.current = challenges[0];
-    room.reveal = false;
-    for (const p of room.players.values()) p.answered = false;
+    if (!room || room.hostId !== socket.id) return done({ ok: false, error: "Only the host can start." });
+    if (room.players.size < 2) return done({ ok: false, error: "At least 2 players are needed." });
+    const ids = new Set(room.players.keys());
     done({ ok: true });
-    sendRoom(room);
+    startStage(room, 0, ids);
   });
 
-  socket.on("game:answer", ({ code, choice } = {}, done = () => {}) => {
+  socket.on("player:update", ({ code, x, y, z, progress, alive, finished } = {}) => {
     const room = rooms.get(String(code || "").toUpperCase());
     const player = room && room.players.get(socket.id);
-    if (!room || room.status !== "playing" || room.reveal || !player || player.answered) {
-      return done({ ok: false, error: "You cannot answer right now." });
+    if (!room || room.status !== "playing" || !player || !player.alive) return;
+    const safe = n => Number.isFinite(Number(n)) ? Math.max(-200, Math.min(200, Number(n))) : 0;
+    player.x = safe(x); player.y = safe(y); player.z = safe(z);
+    player.progress = Math.max(player.progress, Math.max(0, Math.min(100, safe(progress))));
+    if (alive === false) player.alive = false;
+    if (finished === true) {
+      player.finished = true;
+      player.progress = 100;
+      player.score += 25;
     }
-    const selected = Number(choice);
-    if (!Number.isInteger(selected) || selected < 0 || selected > 2) return done({ ok: false, error: "Choose one clue." });
-    player.answered = true;
-    const correct = selected === room.current.answer;
-    if (correct) player.score += 100;
-    done({ ok: true, correct, points: correct ? 100 : 0 });
-    sendRoom(room);
-  });
-
-  socket.on("game:reveal", ({ code } = {}, done = () => {}) => {
-    const room = rooms.get(String(code || "").toUpperCase());
-    if (!room || room.hostId !== socket.id || room.status !== "playing") return done({ ok: false });
-    room.reveal = true;
-    io.to(room.code).emit("game:result", {
-      answer: room.current.answer,
-      explanation: room.current.explanation,
-      players: [...room.players.values()].map(p => ({ name: p.name, score: p.score }))
-    });
-    done({ ok: true });
-    sendRoom(room);
-  });
-
-  socket.on("game:next", ({ code } = {}, done = () => {}) => {
-    const room = rooms.get(String(code || "").toUpperCase());
-    if (!room || room.hostId !== socket.id || room.status !== "playing" || !room.reveal) return done({ ok: false });
-    room.round += 1;
-    if (room.round >= challenges.length) {
-      room.status = "finished";
-      room.current = null;
-      done({ ok: true, finished: true });
-      sendRoom(room);
-      return;
+    if (room.stageIndex === 1 && player.role === "seeker" && player.alive) {
+      for (const target of activePlayers(room)) {
+        if (target.id === player.id || target.role === "seeker") continue;
+        const distance = Math.hypot(player.x - target.x, player.y - target.y, player.z - target.z);
+        if (distance < 2.5) {
+          target.alive = false;
+          player.tags += 1;
+          player.score += 50;
+        }
+      }
     }
-    room.current = challenges[room.round];
-    room.reveal = false;
-    for (const p of room.players.values()) p.answered = false;
-    done({ ok: true });
-    sendRoom(room);
+    maybeAdvance(room);
+    sendPositions(room);
   });
 
   socket.on("disconnect", () => {
@@ -165,9 +208,11 @@ io.on("connection", socket => {
       if (!room.players.has(socket.id)) continue;
       room.players.delete(socket.id);
       if (room.players.size === 0) {
+        clearStageTimer(room);
         rooms.delete(code);
       } else {
         if (room.hostId === socket.id) room.hostId = room.players.keys().next().value;
+        if (room.status === "playing") maybeAdvance(room);
         sendRoom(room);
       }
     }
