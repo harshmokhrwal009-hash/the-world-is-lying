@@ -32,6 +32,8 @@ const mats = {
   red: new THREE.MeshStandardMaterial({color:0xff6373,roughness:.35,metalness:.35,emissive:0x7a1424,emissiveIntensity:.8})
 };
 let mode = "menu";
+let selectedSkin = "volt";
+const skinColors = {volt:0xe9b75f,nova:0x76b9ed,shade:0x9a7bd1};
 let roomCode = "";
 let isHost = false;
 let latestRoom = null;
@@ -169,7 +171,7 @@ function buildCity(){
     const beam=makeBox(x,1,z,.12,2,.12,mats.violet);beam.visible=false;phaseObjects.push(beam);
   }
   enemyStarts.forEach(makeEnemy);
-  playerMesh=makeCharacter(0xd7bd91,true);scene.add(playerMesh);playerMesh.position.set(player.x,player.y,player.z);
+  playerMesh=makeCharacter(skinColors[selectedSkin]||skinColors.volt,true);scene.add(playerMesh);playerMesh.position.set(player.x,player.y,player.z);
   if(mode==="coop"&&latestRoom){
     for(const p of latestRoom.players){if(p.id!==socket.id)addRemotePlayer(p);}
     applyEnemySnapshot(latestRoom.enemies);
@@ -249,6 +251,7 @@ function joinRoom(){
     roomCode=result.code;isHost=false;showScreen("lobby");
   });
 }
+document.querySelectorAll(".character-card").forEach(card=>card.addEventListener("click",()=>{document.querySelectorAll(".character-card").forEach(c=>c.classList.remove("selected"));card.classList.add("selected");selectedSkin=card.dataset.skin;}));
 $("soloBtn").addEventListener("click",()=>{roomCode="";latestRoom=null;startMission(false);});
 $("createBtn").addEventListener("click",createRoom);
 $("joinBtn").addEventListener("click",joinRoom);
