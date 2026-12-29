@@ -42,6 +42,13 @@ let pointerLocked = false;
 let dragLook = false;
 let realityShift = false;
 let attackCooldown = 0;
+let weaponMode = 1;
+let ammo = 24;
+let reserveAmmo = 96;
+let reloading = false;
+let reloadTimer = 0;
+let tracerTimer = 0;
+let tracers = [];
 let dodgeCooldown = 0;
 let pulseCooldown = 0;
 let jumpQueued = false;
@@ -183,6 +190,8 @@ function setEnemyHealth(enemy,value){
   kills=enemies.filter(e=>e.dead).length;updateHud();
 }
 function updateHud(){
+  $("ammoValue").textContent=(ammo+" / "+reserveAmmo)+(reloading?" · RELOAD":"");
+  $("weaponValue").textContent=weaponMode===1?"PULSE":"RAPID";
   $("healthValue").textContent=Math.ceil(player.health);$("healthBar").style.width=Math.max(0,player.health)+"%";
   $("energyValue").textContent=Math.ceil(player.energy);$("realityValue").textContent=realityShift?"SHIFTED":"STABLE";
   $("killCount").textContent=kills+" / 5";$("squadCount").textContent=mode==="coop"?(latestRoom?.players.length||1):"1";
@@ -200,7 +209,7 @@ function showGameOver(won){
 function startMission(isNetwork=false){
   mode=isNetwork?"coop":"solo";missionEnded=false;extractionSent=false;realityShift=false;kills=0;
   player={x:0,y:0,z:12,vx:0,vy:0,vz:0,yaw:0,health:100,energy:100,onGround:true};
-  attackCooldown=0;dodgeCooldown=0;pulseCooldown=0;buildCity();showScreen("game");
+  attackCooldown=0;dodgeCooldown=0;pulseCooldown=0;weaponMode=1;ammo=24;reserveAmmo=96;reloading=false;reloadTimer=0;buildCity();showScreen("game");
   $("gameModeLabel").textContent=mode==="solo"?"SOLO CAMPAIGN":"CO-OP MISSION";
   $("gameOver").classList.add("hidden");$("missionTitle").textContent="FIND THE CORE";
   updateHud();toast("THE CITY IS LYING. CLEAR THE SENTINELS.");
@@ -269,24 +278,58 @@ function toggleReality(){
   $("realityValue").textContent=realityShift?"SHIFTED":"STABLE";
   toast(realityShift?"BROKEN REALITY — WEAK POINTS EXPOSED":"NORMAL REALITY RESTORED");
 }
+function addTracer(target){
+  const from=new THREE.Vector3(player.x,player.y+1.25,player.z);
+  const to=new THREE.Vector3(target.x,1.4,target.z);
+  const direction=to.clone().sub(from);
+  const length=direction.length();
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,length,7),new THREE.MeshBasicMaterial({color:weaponMode===1?0x70e0c0:0xf0bd71,transparent:true,opacity:.9}));
+  beam.position.copy(from).add(to).multiplyScalar(.5);
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+  scene.add(beam);tracers.push({mesh:beam,life:.11});
+  const flash=new THREE.Mesh(new THREE.SphereGeometry(.18,8,8),new THREE.MeshBasicMaterial({color:weaponMode===1?0x70e0c0:0xf0bd71}));
+  flash.position.copy(from);scene.add(flash);tracers.push({mesh:flash,life:.08});
+}
+function reloadBlaster(){
+  if(reloading||ammo>= (weaponMode===1?24:48)||reserveAmmo<=0||missionEnded)return;
+  reloading=true;reloadTimer=weaponMode===1?1.35:1.1;toast("RECHARGING BLASTER...");
+}
+function switchBlaster(which){
+  if(which!==1&&which!==2)return;
+  weaponMode=which;ammo=Math.min(ammo,which===1?24:48);reloading=false;reloadTimer=0;
+  toast(which===1?"PULSE BLASTER EQUIPPED":"RAPID BLASTER EQUIPPED");updateHud();
+}
 function attack(){
-  if(mode==="menu"||missionEnded||attackCooldown>0)return;
-  attackCooldown=.42;
-  let target=null,best=10;
+  if(mode==="menu"||missionEnded||attackCooldown>0||reloading)return;
+  if(ammo<=0){reloadBlaster();return;}
+  const interval=weaponMode===1?.34:.13;
+  attackCooldown=interval;ammo--;
+  let target=null,best=weaponMode===1?58:34;
   const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
   for(const e of enemies){
     if(e.dead)continue;
     const dx=e.x-player.x,dz=e.z-player.z,dist=Math.hypot(dx,dz);
     const dot=(dx*forward.x+dz*forward.z)/(dist||1);
-    if(dist<best&&dot>-.25){best=dist;target=e;}
+    if(dist<best&&dot>.78){best=dist;target=e;}
   }
   if(target){
-    const damage=realityShift?48:30;
-    setEnemyHealth(target,target.health-damage);
+    const damage=(weaponMode===1?34:17)+(realityShift?12:0);
+    addTracer(target);setEnemyHealth(target,target.health-damage);
     if(mode==="coop")socket.emit("enemy:damage",{code:roomCode,enemyId:target.id,amount:damage});
-    toast(realityShift?"REALITY STRIKE — "+damage+" DAMAGE":"ENERGY STRIKE — "+damage+" DAMAGE");
-    if(target.dead&&enemies.every(e=>e.dead))toast("CORE GATE OPEN — REACH THE PORTAL");
-  }else toast("NO TARGET IN RANGE");
+    if(target.dead){toast("RIVAL CLEARED · SUPPLIES DROPPED");dropSupply(target.x,target.z);}
+  }else{
+    const point=new THREE.Vector3(player.x,player.y+1.2,player.z).add(forward.multiplyScalar(weaponMode===1?28:19));
+    const spark=new THREE.Mesh(new THREE.SphereGeometry(.09,7,7),new THREE.MeshBasicMaterial({color:weaponMode===1?0x70e0c0:0xf0bd71}));
+    spark.position.copy(point);scene.add(spark);tracers.push({mesh:spark,life:.1});
+  }
+  if(ammo===0)toast("BLASTER EMPTY · PRESS R");
+  updateHud();
+}
+function dropSupply(x,z){
+  const group=new THREE.Group();
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.8,.65,.8),mats.gold);box.position.y=.65;group.add(box);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.06,8,24),mats.mint);ring.rotation.x=Math.PI/2;ring.position.y=.15;group.add(ring);
+  group.position.set(x,0,z);scene.add(group);decor.push({kind:"supply",group,x,z,spin:Math.random()*6});
 }
 function dodge(){
   if(dodgeCooldown>0||missionEnded)return;
@@ -299,6 +342,9 @@ function dodge(){
   player.energy=Math.max(0,player.energy-5);
 }
 function updateCombat(dt){
+  if(reloading){reloadTimer-=dt;if(reloadTimer<=0){const cap=weaponMode===1?24:48;const needed=cap-ammo;const taken=Math.min(needed,reserveAmmo);ammo+=taken;reserveAmmo-=taken;reloading=false;toast("BLASTER READY");}}
+  for(let i=tracers.length-1;i>=0;i--){tracers[i].life-=dt;if(tracers[i].life<=0){scene.remove(tracers[i].mesh);tracers[i].mesh.geometry.dispose();tracers[i].mesh.material.dispose();tracers.splice(i,1);}}
+  for(const item of decor){if(item.kind!=="supply")continue;item.group.rotation.y+=dt*.9;item.group.position.y=.12+Math.sin(worldTime*2+item.spin)*.12;if(Math.hypot(item.x-player.x,item.z-player.z)<2){reserveAmmo=Math.min(180,reserveAmmo+24);player.health=Math.min(100,player.health+12);scene.remove(item.group);item.kind="collected";toast("SUPPLY COLLECTED · +24 AMMO");}}
   attackCooldown=Math.max(0,attackCooldown-dt);dodgeCooldown=Math.max(0,dodgeCooldown-dt);pulseCooldown=Math.max(0,pulseCooldown-dt);
   player.energy=Math.min(100,player.energy+5*dt);
   for(const e of enemies){
@@ -397,6 +443,9 @@ window.addEventListener("keydown",e=>{
   if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
   if(e.repeat)return;
   if(e.code==="KeyQ")toggleReality();
+  if(e.code==="KeyR")reloadBlaster();
+  if(e.code==="Digit1")switchBlaster(1);
+  if(e.code==="Digit2")switchBlaster(2);
   if(e.code==="Space")jumpQueued=true;
   if(e.code==="ShiftLeft"||e.code==="ShiftRight")dodge();
   if(e.code==="KeyE"&&player.energy>=35&&pulseCooldown<=0){
