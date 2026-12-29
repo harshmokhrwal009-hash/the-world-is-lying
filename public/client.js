@@ -70,10 +70,12 @@ socket.on("room:update", room => {
     $("caseTitle").textContent = room.current.title;
     $("storyText").textContent = room.current.story;
     $("questionText").textContent = room.current.question;
-    $("revealBtn").classList.toggle("hidden", !isHost || room.players.every(p => p.answered));
-    $("nextBtn").classList.add("hidden");
-    $("resultBox").classList.add("hidden");
-    $("answerStatus").textContent = room.players.find(p => p.id === socket.id)?.answered ? "Your answer is locked. Wait for the reveal." : "Choose the clue that seems least reliable.";
+    const me = room.players.find(p => p.id === socket.id);
+    $("revealBtn").classList.toggle("hidden", !isHost || room.revealed);
+    $("nextBtn").classList.toggle("hidden", !isHost || !room.revealed);
+    $("resultBox").classList.toggle("hidden", !room.revealed);
+    $("resultBox").textContent = room.result ? "CASE NOTES: " + room.result.explanation : "";
+    $("answerStatus").textContent = room.revealed ? "The findings are in." : (me?.answered ? "Your answer is locked. Wait for the reveal." : "Choose the clue that seems least reliable.");
     renderPlayers($("gamePlayers"), room.players);
     $("yourScore").textContent = room.players.find(p => p.id === socket.id)?.score || 0;
     if (!window.currentRound || window.currentRound !== room.round) {
