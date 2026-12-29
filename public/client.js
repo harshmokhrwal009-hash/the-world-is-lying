@@ -448,7 +448,7 @@ function updateMovement(dt){
       if(dx/b.w>dz/b.d)local.x=oldX;else local.z=oldZ;
     }
   }
-  if(activeStage===5){
+  if(activeStage===4){
     const elapsed=(Date.now()-stageStartedAt)/1000;
     if(elapsed>5.3&&Math.abs(local.x)<10&&local.z<10&&local.z>-10){
       const col=Math.round(local.x/4+2),row=Math.round(local.z/4+2);
@@ -484,8 +484,8 @@ function updateMovement(dt){
   }
   if(activeStage===2&&local.y<-7)eliminateLocal("YOU FELL INTO THE VOID.");
   if(local.y<-9)eliminateLocal("YOU FELL OUT OF THE WORLD.");
-  if(activeStage===0||activeStage===3||activeStage===5||activeStage===6){
-    const finishZ=activeStage===3?-85:activeStage===5?-11:-80;
+  if(activeStage===0||activeStage===3||activeStage===4||activeStage===5||activeStage===6){
+    const finishZ=activeStage===3?-85:activeStage===4?-11:-80;
     if(local.z<finishZ&&!localFinished){
       localFinished=true;stageProgress=100;
       socket.emit("player:update",{code:roomCode,x:local.x,y:local.y,z:local.z,progress:100,finished:true,alive:true});
