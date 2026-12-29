@@ -254,6 +254,7 @@ socket.on("player:position",p=>{
   avatar.userData.target= new THREE.Vector3(p.x,p.y,p.z);
 });
 socket.on("enemy:update",({enemyId,health})=>{const enemy=enemies.find(e=>e.id===enemyId);if(enemy)setEnemyHealth(enemy,health);if(health<=0)toast("SENTINEL DESTROYED");});
+socket.on("core:unlocked",()=>{toast("CORE GATE OPEN — REACH THE PORTAL");$("objectiveText").textContent="OBJECTIVE: REACH THE CORE GATE";});
 socket.on("mission:complete",()=>showGameOver(true));
 socket.on("connect_error",()=>showError("Connection problem. Refresh the page and try again."));
 
@@ -283,7 +284,7 @@ function attack(){
     setEnemyHealth(target,target.health-damage);
     if(mode==="coop")socket.emit("enemy:damage",{code:roomCode,enemyId:target.id,amount:damage});
     toast(realityShift?"REALITY STRIKE — "+damage+" DAMAGE":"ENERGY STRIKE — "+damage+" DAMAGE");
-    if(target.dead&&enemies.every(e=>e.dead))showGameOver(true);
+    if(target.dead&&enemies.every(e=>e.dead))toast("CORE GATE OPEN — REACH THE PORTAL");
   }else toast("NO TARGET IN RANGE");
 }
 function dodge(){
@@ -330,6 +331,10 @@ function updateMovement(dt){
   player.x+=player.vx*dt;player.z+=player.vz*dt;
   player.x=THREE.MathUtils.clamp(player.x,-8.5,8.5);
   player.z=THREE.MathUtils.clamp(player.z,-82,18);
+  if(kills>=5&&player.z<-71&&!missionEnded){
+    if(mode==="solo")showGameOver(true);
+    else socket.emit("mission:extract",{code:roomCode});
+  }
   if(jumpQueued&&player.onGround){player.vy=8;player.onGround=false;}jumpQueued=false;
   player.vy-=22*dt;player.y+=player.vy*dt;
   if(player.y<=0){player.y=0;player.vy=0;player.onGround=true;}
@@ -397,7 +402,7 @@ window.addEventListener("keydown",e=>{
     pulseCooldown=4;player.energy-=35;
     enemies.forEach(enemy=>{if(!enemy.dead&&Math.hypot(enemy.x-player.x,enemy.z-player.z)<7){const damage=realityShift?55:35;setEnemyHealth(enemy,enemy.health-damage);if(mode==="coop")socket.emit("enemy:damage",{code:roomCode,enemyId:enemy.id,amount:damage});}});
     toast("ENERGY PULSE RELEASED");
-    if(enemies.every(e=>e.dead))showGameOver(true);
+    if(enemies.every(e=>e.dead))toast("CORE GATE OPEN — REACH THE PORTAL");
   }
 });
 window.addEventListener("keyup",e=>keys[e.code]=false);
