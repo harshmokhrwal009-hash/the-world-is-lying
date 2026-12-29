@@ -279,6 +279,7 @@ function buildGravityCourse(){
   portal(-79);
 }
 function buildStage(index){
+  worldTime=0;
   clearWorld();
   addLight();
   addArchitecture();
