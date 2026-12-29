@@ -59,7 +59,12 @@ function publicRoom(room) {
     } : null,
     players: [...room.players.values()].map(p => ({
       id: p.id, name: p.name, score: p.score, answered: p.answered
-    }))
+    })),
+    revealed: room.reveal,
+    result: room.reveal && room.current ? {
+      answer: room.current.answer,
+      explanation: room.current.explanation
+    } : null
   };
 }
 function sendRoom(room) {
