@@ -215,7 +215,7 @@ function buildWarehouse(){
   const beacon=cylinder(0,2,-48,3,.5,mats.cyan);beacon.rotation.x=Math.PI/2;
 }
 function buildIslandArena(){
-  const spots=[[0,0,22],[-8,0,10],[7,1,5],[-4,2,-4],[8,1,-12],[-9,0,-20],[0,2,-26],[10,0,-34],[-2,1,-42],[6,2,-52]];
+  const spots=[[0,0,22],[-3,0,14],[3,1,6],[-3,2,-2],[3,1,-10],[-3,0,-18],[3,2,-26],[-3,1,-34],[0,2,-42]];
   spots.forEach((p,i)=>{
     const r=i===0?8:5.3;
     cylinder(p[0],p[1]-.5,p[2],r,1.1,i%2?mats.blue:mats.safe);
@@ -568,3 +568,4 @@ function buildMenuWorld(){
 }
 buildMenuWorld();
 animate();
+\ndocument.addEventListener("click",e=>{if(!$("game").classList.contains("hidden")&&!pointerLocked&&!e.target.closest("button,input,a")&&canvas.requestPointerLock)canvas.requestPointerLock();});\n
